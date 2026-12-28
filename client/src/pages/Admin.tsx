@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, BookPlus, Download, Package, Pencil, TicketPercent, Trash2, Users,
+  AlertTriangle, BookPlus, Download, Package, Pencil, TicketPercent, Trash2, Users, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, ApiClientError, downloadCsv } from '../lib/api';
 import { formatPrice } from '../lib/cartMath';
 import { EmptyState, ErrorState, SkeletonGrid } from '../components/shared';
+import { useDialogFocus } from '../components/modalFocus';
 import { FORMATS, GENRES, MOODS, ORDER_STATUSES, type AdminStats, type Book, type Order, type Promo, type Shelf } from '../types';
 
 type Tab = 'dashboard' | 'books' | 'orders' | 'promos';
@@ -61,6 +62,7 @@ function TrendChart({ trend }: { trend: AdminStats['trend'] }) {
 
 export function AdminPage() {
   const { user, ready } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('dashboard');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [books, setBooks] = useState<Book[] | null>(null);
@@ -79,6 +81,11 @@ export function AdminPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [bookForm, setBookForm] = useState<BookForm>(EMPTY_BOOK);
   const [bookBusy, setBookBusy] = useState(false);
+  const [bookSearch, setBookSearch] = useState('');
+  const [bookModalOpen, setBookModalOpen] = useState(false);
+  const closeBookModal = useCallback(() => setBookModalOpen(false), []);
+  const closeBookRef = useDialogFocus(bookModalOpen, closeBookModal);
+  const openCreateBook = () => { setEditingId(null); setBookForm(EMPTY_BOOK); setBookModalOpen(true); };
 
   const [promoForm, setPromoForm] = useState({ code: '', type: 'percent', value: 10, minDollars: '', maxUses: '', expiresAt: '', isActive: true });
 
@@ -117,33 +124,29 @@ export function AdminPage() {
   useEffect(() => { void loadStatic(); }, [loadStatic, reloadKey]);
   useEffect(() => { void loadOrders(); }, [loadOrders, reloadKey, tab]);
 
+  // Graceful redirects for guests/non-admins (the API enforces RBAC regardless).
+  useEffect(() => {
+    if (!ready) return;
+    if (!user) navigate('/login?from=/admin', { replace: true });
+    else if (user.role !== 'admin') navigate('/account', { replace: true });
+  }, [ready, user, navigate]);
+
   if (!ready) {
     return <main className="container section"><p className="muted">Checking your session…</p></main>;
   }
-  if (!user) {
+  if (!user || user.role !== 'admin') {
     return (
       <main className="container section">
-        <EmptyState
-          title="Admin sign-in required"
-          body="The operations portal is for FolioHaus staff. Sign in with an admin account to continue."
-          action={<Link to="/login?from=/admin" className="btn btn-primary">Sign in</Link>}
-        />
-      </main>
-    );
-  }
-  if (user.role !== 'admin') {
-    return (
-      <main className="container section">
-        <EmptyState
-          title="Staff only"
-          body="Your account does not have admin access. Every admin endpoint also enforces this on the server — this page is only a convenience."
-          action={<Link to="/account" className="btn btn-secondary">Back to your account</Link>}
-        />
+        <p className="muted">Redirecting…</p>
       </main>
     );
   }
 
   const lowStock = (books ?? []).filter((b) => b.stock <= 5);
+  const filteredBooks = (books ?? []).filter((b) => {
+    const needle = bookSearch.trim().toLowerCase();
+    return !needle || b.title.toLowerCase().includes(needle) || b.author.toLowerCase().includes(needle) || b.isbn.toLowerCase().includes(needle);
+  });
 
   async function run(action: () => Promise<void>, success: string) {
     setError('');
@@ -152,8 +155,10 @@ export function AdminPage() {
       await action();
       setNotice(success);
       setReloadKey((k) => k + 1);
+      return true;
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Action failed. Please try again.');
+      return false;
     }
   }
 
@@ -168,14 +173,15 @@ export function AdminPage() {
       description: bookForm.description, sampleExcerpt: bookForm.sampleExcerpt,
       coverTheme: bookForm.coverTheme, isFeatured: bookForm.isFeatured, shelfSlugs: bookForm.shelfSlugs,
     };
-    await run(async () => {
+    const ok = await run(async () => {
       if (editingId) await api(`/admin/books/${editingId}`, { method: 'PATCH', body: payload });
       else await api('/admin/books', { body: payload });
     }, editingId ? 'Book updated.' : 'Book created.');
     setBookBusy(false);
-    if (!error) {
+    if (ok) {
       setEditingId(null);
       setBookForm(EMPTY_BOOK);
+      setBookModalOpen(false);
     }
   }
 
@@ -318,8 +324,29 @@ export function AdminPage() {
 
       {tab === 'books' && (
         <section aria-label="Books and inventory">
-          <form className="card admin-form" onSubmit={saveBook}>
-            <h2>{editingId ? 'Edit book' : 'Add a book'} <BookPlus size={18} aria-hidden="true" /></h2>
+          <div className="admin-toolbar card">
+            <label className="field inline grow">
+              <span>Search by title, author, or ISBN</span>
+              <input value={bookSearch} onChange={(e) => setBookSearch(e.target.value)} placeholder="e.g. harbor, Chen, 978-1-…" />
+            </label>
+            <button type="button" className="btn btn-primary" onClick={openCreateBook}>
+              <BookPlus size={16} aria-hidden="true" /> Add book
+            </button>
+          </div>
+
+          {bookModalOpen && (
+          <div className="drawer-backdrop" onClick={closeBookModal}>
+            <div className="book-modal" role="dialog" aria-modal="true" aria-label={editingId ? 'Edit book' : 'Add a book'} onClick={(e) => e.stopPropagation()}>
+              <div className="drawer-head">
+                <h2>{editingId ? 'Edit book' : 'Add a book'}</h2>
+                <button
+                  type="button" className="icon-btn" onClick={closeBookModal} aria-label="Close book form"
+                  ref={closeBookRef as React.RefObject<HTMLButtonElement>}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <form onSubmit={saveBook}>
             <div className="form-grid">
               <label className="field"><span>Title *</span><input required value={bookForm.title} onChange={(e) => setBookForm((f) => ({ ...f, title: e.target.value }))} /></label>
               <label className="field"><span>Author *</span><input required value={bookForm.author} onChange={(e) => setBookForm((f) => ({ ...f, author: e.target.value }))} /></label>
@@ -377,22 +404,25 @@ export function AdminPage() {
             <div className="row-actions">
               <button type="submit" className="btn btn-primary" disabled={bookBusy}>{bookBusy ? 'Saving…' : editingId ? 'Save changes' : 'Create book'}</button>
               {editingId && (
-                <button type="button" className="btn btn-ghost" onClick={() => { setEditingId(null); setBookForm(EMPTY_BOOK); }}>Cancel edit</button>
+                <button type="button" className="btn btn-ghost" onClick={() => { setEditingId(null); setBookForm(EMPTY_BOOK); setBookModalOpen(false); }}>Cancel</button>
               )}
             </div>
-          </form>
+              </form>
+            </div>
+          </div>
+          )}
 
-          <h2 className="admin-section-title">Inventory ({books?.length ?? 0})</h2>
+          <h2 className="admin-section-title">Inventory ({filteredBooks.length} of {books?.length ?? 0})</h2>
           {books === null ? (
             <SkeletonGrid count={4} />
-          ) : books.length === 0 ? (
-            <EmptyState title="No books yet" body="Create the first title with the form above." />
+          ) : filteredBooks.length === 0 ? (
+            <EmptyState title={bookSearch ? 'No books match that search' : 'No books yet'} body={bookSearch ? 'Try a different title, author, or ISBN.' : 'Add the first title with the Add book button.'} />
           ) : (
             <div className="table-wrap card">
               <table className="admin-table">
                 <thead><tr><th>Title</th><th>Genre</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
                 <tbody>
-                  {books.map((b) => (
+                  {filteredBooks.map((b) => (
                     <tr key={b.id}>
                       <td><Link to={`/books/${b.slug}`}>{b.title}</Link><span className="muted small block">{b.author}</span></td>
                       <td>{b.genre}<span className="muted small block">{b.format}</span></td>
@@ -406,7 +436,7 @@ export function AdminPage() {
                       </td>
                       <td>
                         <span className="row-actions">
-                          <button type="button" className="link-btn" onClick={() => { setEditingId(b.id); setBookForm(bookToForm(b)); }}>
+                          <button type="button" className="link-btn" onClick={() => { setEditingId(b.id); setBookForm(bookToForm(b)); setBookModalOpen(true); }}>
                             <Pencil size={14} aria-hidden="true" /> Edit
                           </button>
                           <button type="button" className="link-btn danger-link" onClick={() => deleteBook(b)}>
