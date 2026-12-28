@@ -108,7 +108,7 @@ function seedSampleOrders(db: ReturnType<typeof getDb>): void {
     VALUES (?, ?, ?, ?, ?, ?)
   `);
   const samples = [
-    { number: 'FH-2026-9001', status: 'pending', slugs: ['the-quiet-harbor'], promo: null as string | null, shipping: 499, method: 'Standard', tracking: null as string | null, daysAgo: 0 },
+    { number: 'FH-2026-9001', status: 'cancelled', slugs: ['the-quiet-harbor'], promo: null as string | null, shipping: 499, method: 'Standard', tracking: null as string | null, daysAgo: 0 },
     { number: 'FH-2026-9002', status: 'processing', slugs: ['systems-and-craft', 'notes-on-a-small-life'], promo: 'WELCOME10', shipping: 499, method: 'Standard', tracking: null as string | null, daysAgo: 2 },
     { number: 'FH-2026-9003', status: 'shipped', slugs: ['the-night-orchard'], promo: null, shipping: 999, method: 'Express', tracking: 'FH-TRK-2026-0042', daysAgo: 5 },
     { number: 'FH-2026-9004', status: 'delivered', slugs: ['cooking-for-one-graciously', 'modern-history-worth-keeping'], promo: 'READER15', shipping: 0, method: 'Local Pickup', tracking: 'FH-TRK-2026-0017', daysAgo: 12 },
