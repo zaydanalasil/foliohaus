@@ -55,7 +55,7 @@ export const SEED_BOOKS: SeedBook[] = [
   { slug:'orbital-mechanics-for-poets', isbn:'978-1-76001-016-5', title:'Orbital Mechanics for Poets', author:'David Chen', genre:'Science', format:'Paperback', mood:'Fast-Paced', publisher:'Ember & Quill', year:2024, pages:240, priceCents:2299, stock:15, coverTheme:'orbit', ratingAvg:4.5, ratingCount:94, isFeatured:0,
     description:'Ellipses, escape velocity, and the melancholy mathematics of things that almost return. Chen explains how orbits actually work — then shows you the poems hiding inside the equations.',
     sampleExcerpt: ex('An orbit is a fall that keeps missing. That is the whole subject, and it is not small. Newton\'s genius was noticing that the Moon is falling past the Earth forever.','Poets got there first, of course. They just called it longing and scanned it in iambs.') },
-  { slug:'deep-time-slow-light', isbn:'978-1-76001-017-2', title:'Deep Time, Slow Light', author:'Amara Diallo', genre:'Science', format:'Hardcover', mood:'Reflective', publisher:'Fieldnotes', year:2022, pages:352, priceCents:3300, stock:5, coverTheme:'deeptime', ratingAvg:4.7, ratingCount:103, isFeatured:0,
+  { slug:'deep-time-slow-light', isbn:'978-1-76001-017-2', title:'Deep Time, Slow Light', author:'Amara Diallo', genre:'Science', format:'Hardcover', mood:'Reflective', publisher:'Fieldnotes', year:2022, pages:352, priceCents:3300, stock:2, coverTheme:'deeptime', ratingAvg:4.7, ratingCount:103, isFeatured:0,
     description:'What the oldest light in the universe can teach a species with a short attention span. Diallo moves from telescope domes to desert varnish to human memory, arguing that slowness is a scientific instrument.',
     sampleExcerpt: ex('The light leaving the Andromeda galaxy tonight left before there were eyes to catch it. Astronomy is the only science whose subject matter is older than its instruments.','Deep time is not a backdrop. It is a rebuke, and Diallo delivers it gently.') },
   { slug:'the-weather-inside', isbn:'978-1-76001-018-9', title:'The Weather Inside', author:'Noah Bergstrom', genre:'Science', format:'Paperback', mood:'Dense', publisher:'Fieldnotes', year:2021, pages:288, priceCents:2399, stock:10, coverTheme:'weather', ratingAvg:4.3, ratingCount:66, isFeatured:0,
@@ -97,15 +97,15 @@ export const SEED_SHELF_BOOKS: Record<string, string[]> = {
 
 export const SEED_PROMOS = [
   { code:'WELCOME10', type:'percent', value:10, minSubtotalCents:0, maxUses:null as number|null, expiresAt:null as string|null },
-  { code:'READER15', type:'percent', value:15, minSubtotalCents:5000, maxUses:null as number|null, expiresAt:null as string|null },
+  { code:'READER15', type:'percent', value:15, minSubtotalCents:4000, maxUses:null as number|null, expiresAt:null as string|null },
   { code:'FREESHIP', type:'fixed', value:0, minSubtotalCents:0, maxUses:null as number|null, expiresAt:null as string|null },
 ];
 
 export const SEED_REVIEWS = [
-  { bookSlug:'systems-and-craft', userEmail:'reader@foliohaus.demo', rating:5, title:'The maintenance book I keep lending', body:'Cruz makes boring habits sound heroic — because they are. The chapter on writing down why should be mandatory reading for every engineering team.', verified:0 },
-  { bookSlug:'the-quiet-harbor', userEmail:'reader@foliohaus.demo', rating:5, title:'Read it with weather outside', body:'Slow in the best sense. I finished it in one rainy afternoon and immediately started it again.', verified:0 },
+  { bookSlug:'systems-and-craft', userEmail:'reader@foliohaus.demo', rating:5, title:'The maintenance book I keep lending', body:'Cruz makes boring habits sound heroic — because they are. The chapter on writing down why should be mandatory reading for every engineering team.', verified:1 },
+  { bookSlug:'the-quiet-harbor', userEmail:'reader@foliohaus.demo', rating:5, title:'Read it with weather outside', body:'Slow in the best sense. I finished it in one rainy afternoon and immediately started it again.', verified:1 },
   { bookSlug:'the-night-orchard', userEmail:'admin@foliohaus.demo', rating:4, title:'Strange and propulsive', body:'The midnight-blooming trees could have been a gimmick; instead they become the emotional engine of the whole novel.', verified:0 },
-  { bookSlug:'notes-on-a-small-life', userEmail:'reader@foliohaus.demo', rating:5, title:'Tuesdays, honoured', body:'The essay on jam alone is worth the price. Osei writes attention the way chefs write about salt.', verified:0 },
+  { bookSlug:'notes-on-a-small-life', userEmail:'reader@foliohaus.demo', rating:5, title:'Tuesdays, honoured', body:'The essay on jam alone is worth the price. Osei writes attention the way chefs write about salt.', verified:1 },
   { bookSlug:'modern-history-worth-keeping', userEmail:'admin@foliohaus.demo', rating:5, title:'History with fingerprints on it', body:'Objects as arguments. I keep returning to the Gdańsk radio chapter.', verified:0 },
-  { bookSlug:'cooking-for-one-graciously', userEmail:'reader@foliohaus.demo', rating:4, title:'Finally, a cookbook for one real person', body:'Half an onion, whole attention. The leftover plans are genius.', verified:0 },
+  { bookSlug:'cooking-for-one-graciously', userEmail:'reader@foliohaus.demo', rating:4, title:'Finally, a cookbook for one real person', body:'Half an onion, whole attention. The leftover plans are genius.', verified:1 },
 ];

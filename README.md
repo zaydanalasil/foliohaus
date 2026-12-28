@@ -43,7 +43,7 @@ In production, `JWT_SECRET` and `ADMIN_PASSWORD` are required and the server fai
 ### Demo promo codes
 
 - `WELCOME10` — 10% off, no minimum
-- `READER15` — 15% off orders of $50.00+
+- `READER15` — 15% off orders of $40.00+
 - `FREESHIP` — free shipping
 
 ## Scripts
