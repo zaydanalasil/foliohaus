@@ -1,7 +1,30 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { z } from 'zod';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../lib/api';
+
+type FieldErrors = Partial<Record<string, string>>;
+
+function firstIssues(error: z.ZodError): FieldErrors {
+  const out: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? 'form');
+    if (!out[key]) out[key] = issue.message;
+  }
+  return out;
+}
+
+// Client-side mirrors of the server Zod schemas, for instant field feedback.
+const loginSchema = z.object({
+  email: z.email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.'),
+});
+const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your full name (at least 2 characters).'),
+  email: z.email('Enter a valid email address.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
+});
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -10,14 +33,21 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    const parsed = loginSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setFieldErrors(firstIssues(parsed.error));
+      return;
+    }
+    setFieldErrors({});
     setBusy(true);
     try {
-      const user = await login(email, password);
+      const user = await login(parsed.data.email, parsed.data.password);
       const from = params.get('from');
       navigate(from ?? (user.role === 'admin' ? '/admin' : '/account'), { replace: true });
     } catch (err) {
@@ -33,15 +63,17 @@ export function LoginPage() {
         <h1>Welcome back</h1>
         <p className="muted">Sign in to track orders, manage your wishlist, and check out faster.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <label className="field">
             <span>Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={Boolean(fieldErrors.email)} />
           </label>
+          {fieldErrors.email && <p className="field-error" role="alert">{fieldErrors.email}</p>}
           <label className="field">
             <span>Password</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-invalid={Boolean(fieldErrors.password)} />
           </label>
+          {fieldErrors.password && <p className="field-error" role="alert">{fieldErrors.password}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
         <p className="muted small">
@@ -64,14 +96,21 @@ export function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    const parsed = registerSchema.safeParse({ name, email, password });
+    if (!parsed.success) {
+      setFieldErrors(firstIssues(parsed.error));
+      return;
+    }
+    setFieldErrors({});
     setBusy(true);
     try {
-      await register(name, email, password);
+      await register(parsed.data.name, parsed.data.email, parsed.data.password);
       navigate('/account', { replace: true });
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Registration failed. Please try again.');
@@ -86,19 +125,22 @@ export function RegisterPage() {
         <h1>Create your account</h1>
         <p className="muted">One account for orders, wishlists, and reviews. No tracking pixels were harmed.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <label className="field">
             <span>Full name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="name" />
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={Boolean(fieldErrors.name)} />
           </label>
+          {fieldErrors.name && <p className="field-error" role="alert">{fieldErrors.name}</p>}
           <label className="field">
             <span>Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={Boolean(fieldErrors.email)} />
           </label>
+          {fieldErrors.email && <p className="field-error" role="alert">{fieldErrors.email}</p>}
           <label className="field">
             <span>Password (8+ characters)</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" aria-invalid={Boolean(fieldErrors.password)} />
           </label>
+          {fieldErrors.password && <p className="field-error" role="alert">{fieldErrors.password}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
         </form>
         <p className="muted small">

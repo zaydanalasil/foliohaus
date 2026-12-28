@@ -224,6 +224,7 @@ button, input, select, textarea { font: inherit; }
   background: #FDF1F2; border: 1px solid #EACBCF; color: var(--accent);
   border-radius: 10px; padding: 0.7rem 0.9rem; font-weight: 600; margin-bottom: 1rem;
 }
+.field-error { color: var(--accent); font-size: 0.85rem; font-weight: 600; margin: -0.4rem 0 0.8rem; }
 .checkbox-row { display: flex; gap: 0.55rem; align-items: center; font-weight: 600; margin-bottom: 1rem; cursor: pointer; }
 .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
