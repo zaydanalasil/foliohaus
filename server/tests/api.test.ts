@@ -172,6 +172,23 @@ describe('atomic checkout & cancellation', () => {
     expect(res.body.data.orderNumber).toMatch(/^FH-\d{4}-\d{4}$/);
   });
 
+  it('rejects tampered client-supplied prices with 400 and creates no order', async () => {
+    const token = await login('reader@foliohaus.demo', 'Reader123!');
+    const book = await request(app).get('/api/books/the-quiet-harbor').expect(200);
+    const before = book.body.data.stock as number;
+    // Line-level tampered price
+    let res = await request(app).post('/api/orders').set(auth(token))
+      .send(checkoutBody([{ bookId: book.body.data.id, quantity: 1, priceCents: 1 } as never]));
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    // Top-level tampered total
+    res = await request(app).post('/api/orders').set(auth(token))
+      .send(checkoutBody([{ bookId: book.body.data.id, quantity: 1 }], { totalCents: 1 }));
+    expect(res.status).toBe(400);
+    const after = await request(app).get('/api/books/the-quiet-harbor').expect(200);
+    expect(after.body.data.stock).toBe(before);
+  });
+
   it('prevents overselling the last copies (409, stock unchanged)', async () => {
     const token = await login('reader@foliohaus.demo', 'Reader123!');
     const book = await request(app).get('/api/books/small-tools-deep-work').expect(200);

@@ -27,6 +27,14 @@ describe('catalogue URL state', () => {
     expect(roundTripped).toEqual(params);
   });
 
+  it('round-trips the shelf slug and rejects bogus pages', () => {
+    const params = { ...DEFAULT_CATALOG_PARAMS, shelf: 'quiet-rainy-day-fiction' };
+    expect(serializeCatalogParams(params).get('shelf')).toBe('quiet-rainy-day-fiction');
+    expect(parseCatalogParams(serializeCatalogParams(params)).shelf).toBe('quiet-rainy-day-fiction');
+    expect(parseCatalogParams('page=abc').page).toBe(1);
+    expect(parseCatalogParams('shelf=').shelf).toBe('');
+  });
+
   it('toggles genres', () => {
     expect(toggleGenre([], 'Fiction')).toEqual(['Fiction']);
     expect(toggleGenre(['Fiction'], 'Fiction')).toEqual([]);

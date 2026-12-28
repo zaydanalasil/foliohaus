@@ -3,6 +3,12 @@ FolioHaus — Curated editorial online bookstore built with React, TypeScript, E
 
 **Tagline:** *Curated shelves. Zero algorithmic noise.*
 
+## Tech stack
+
+- **Client:** React 18 + Vite 6 + TypeScript, React Router 6, Tailwind CSS v4 (via `@tailwindcss/vite`, alongside the custom editorial design-token CSS), Lucide icons, Zod (client form validation)
+- **Server:** Node.js 22 + Express 4 + TypeScript (run with `tsx`), SQLite via better-sqlite3 (WAL mode), bcryptjs (cost 12), jsonwebtoken, Zod, helmet, cors, express-rate-limit
+- **Tests:** Vitest + Supertest (backend, against a throwaway temp database), Vitest (frontend unit tests for cart math, stock capping, URL state, cover generation)
+
 FolioHaus is a V1 independent bookstore with an editorial storefront (curated shelves,
 URL-synced catalogue, reading samples, verified-buyer reviews), persistent cart + checkout
 with server-side atomic stock reservation, customer accounts with order tracking and
@@ -128,6 +134,18 @@ Base path `/api`, JSON envelope `{ data: … }` / `{ error: { code, message, det
   `GET /admin/orders`, `PATCH /admin/orders/:id/status`,
   `GET|POST|PATCH /admin/promos[/:id]`,
   `GET /admin/export/orders.csv`, `GET /admin/export/low-stock.csv`
+
+## Screenshots
+
+Placeholders — drop captures into `docs/screenshots/` and link them here:
+
+- [ ] Home — hero, curated shelves, featured grid
+- [ ] Catalogue — filters, URL-synced state, pagination
+- [ ] Book detail — metadata, stock badge, reading sample drawer
+- [ ] Cart drawer + `/cart` page
+- [ ] Checkout — simulated payment section, order summary
+- [ ] Account — My Orders timeline, printable receipt
+- [ ] Admin — dashboard KPIs/chart, books & inventory, orders, promos
 
 ## Milestones
 
