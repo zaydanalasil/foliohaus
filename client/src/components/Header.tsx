@@ -1,14 +1,28 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { BookMarked, LogOut, Search, ShoppingBag, User } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { BookMarked, Heart, LogOut, Search, ShoppingBag, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../lib/api';
 
 export function Header() {
   const cart = useCart();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [wishCount, setWishCount] = useState(0);
+  const location = useLocation();
+
+  // Live wishlist count for signed-in readers; refreshes on navigation
+  // (e.g. after saving/removing a book on the detail page).
+  useEffect(() => {
+    if (!user) { setWishCount(0); return; }
+    let cancelled = false;
+    api<unknown[]>('/wishlist')
+      .then((w) => { if (!cancelled) setWishCount(w.length); })
+      .catch(() => { if (!cancelled) setWishCount(0); });
+    return () => { cancelled = true; };
+  }, [user, location.pathname]);
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -27,6 +41,7 @@ export function Header() {
         <nav className="main-nav" aria-label="Primary">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/books">Browse Books</NavLink>
+          <NavLink to="/#shelves">Shelves</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <form className="header-search" onSubmit={submitSearch} role="search">
@@ -54,6 +69,16 @@ export function Header() {
               <Link to="/login" className="nav-link-quiet">Sign in</Link>
               <Link to="/register" className="btn btn-secondary btn-sm">Join</Link>
             </>
+          )}
+          {user && (
+            <Link
+              to="/account"
+              className="icon-btn"
+              aria-label={`Wishlist, ${wishCount} saved book${wishCount === 1 ? '' : 's'}`}
+            >
+              <Heart size={19} aria-hidden="true" />
+              {wishCount > 0 && <span className="cart-count" aria-hidden="true">{wishCount}</span>}
+            </Link>
           )}
           <button
             type="button"

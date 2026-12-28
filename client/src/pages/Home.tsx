@@ -62,6 +62,32 @@ export function HomePage() {
 
       {!error && (
         <>
+          {/* Curated Shelf Collections (header "Shelves" link anchors here) */}
+          <div id="shelves">
+            {shelves === null ? (
+              <section className="container section"><SkeletonGrid count={4} /></section>
+            ) : (
+              shelves.map((shelf) => (
+                <section key={shelf.id} className="container section shelf-section" aria-labelledby={`shelf-${shelf.slug}`}>
+                  <div className="section-head">
+                    <div>
+                      <p className="shelf-eyebrow" style={{ color: shelf.accentColor }}>{shelf.subtitle}</p>
+                      <h2 id={`shelf-${shelf.slug}`}>{shelf.title}</h2>
+                      <p className="muted shelf-desc">{shelf.description}</p>
+                    </div>
+                    <Link to={`/books?shelf=${shelf.slug}`} className="link-btn" aria-label={`Browse the ${shelf.title} shelf`}>
+                      View shelf <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                  <div className="shelf-row">
+                    {shelf.books.map((b) => <BookCard key={b.id} book={b} />)}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
+
+          {/* Featured Books grid */}
           <section className="container section" aria-labelledby="featured-heading">
             <div className="section-head">
               <div>
@@ -80,28 +106,6 @@ export function HomePage() {
               </div>
             )}
           </section>
-
-          {shelves === null ? (
-            <section className="container section"><SkeletonGrid count={4} /></section>
-          ) : (
-            shelves.map((shelf) => (
-              <section key={shelf.id} className="container section shelf-section" aria-labelledby={`shelf-${shelf.slug}`}>
-                <div className="section-head">
-                  <div>
-                    <p className="shelf-eyebrow" style={{ color: shelf.accentColor }}>{shelf.subtitle}</p>
-                    <h2 id={`shelf-${shelf.slug}`}>{shelf.title}</h2>
-                    <p className="muted shelf-desc">{shelf.description}</p>
-                  </div>
-                  <Link to={`/books?shelf=${shelf.slug}`} className="link-btn" aria-label={`Browse the ${shelf.title} shelf`}>
-                    View shelf <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </div>
-                <div className="shelf-row">
-                  {shelf.books.map((b) => <BookCard key={b.id} book={b} />)}
-                </div>
-              </section>
-            ))
-          )}
         </>
       )}
 

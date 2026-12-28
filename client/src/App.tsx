@@ -15,10 +15,17 @@ import { AdminPage } from './pages/Admin';
 import { EmptyState } from './components/shared';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (hash) {
+      // Shelves load asynchronously on Home, so retry briefly for the anchor.
+      const timer = window.setTimeout(() => {
+        document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 250);
+      return () => window.clearTimeout(timer);
+    }
     window.scrollTo({ top: 0 });
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 }
 
