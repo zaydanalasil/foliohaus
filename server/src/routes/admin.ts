@@ -41,12 +41,12 @@ router.get('/stats', (_req: Request, res: Response, next: NextFunction) => {
     const books = (db.prepare('SELECT COUNT(*) AS c FROM books').get() as { c: number }).c;
     const trendRows = db.prepare(`
       SELECT date(created_at) AS day, COALESCE(SUM(total_cents),0) AS revenue, COUNT(*) AS orders
-      FROM orders WHERE status != 'cancelled' AND created_at >= date('now', '-13 days')
+      FROM orders WHERE status != 'cancelled' AND created_at >= date('now', '-6 days')
       GROUP BY day
     `).all() as { day: string; revenue: number; orders: number }[];
     const byDay = new Map(trendRows.map((r) => [r.day, r]));
     const trend: { date: string; revenueCents: number; orders: number }[] = [];
-    for (let i = 13; i >= 0; i--) {
+    for (let i = 6; i >= 0; i--) {
       const d = new Date(Date.now() - i * 86400000);
       const key = d.toISOString().slice(0, 10);
       const row = byDay.get(key);

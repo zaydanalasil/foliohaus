@@ -38,7 +38,7 @@ function TrendChart({ trend }: { trend: AdminStats['trend'] }) {
   const barW = W / trend.length;
   return (
     <figure className="trend-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Revenue over the last 14 days" className="trend-svg">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Revenue over the last 7 days" className="trend-svg">
         {trend.map((t, i) => {
           const h = Math.max(2, ((H - padB - padT) * t.revenueCents) / max);
           const x = i * barW + 6;
@@ -54,7 +54,7 @@ function TrendChart({ trend }: { trend: AdminStats['trend'] }) {
           );
         })}
       </svg>
-      <figcaption className="muted small">Revenue (excluding cancelled orders), last 14 days</figcaption>
+      <figcaption className="muted small">Revenue (excluding cancelled orders), last 7 days</figcaption>
     </figure>
   );
 }
