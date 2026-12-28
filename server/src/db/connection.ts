@@ -12,7 +12,7 @@ let db: Database.Database | null = null;
  */
 export function getDb(): Database.Database {
   if (db) return db;
-  const rawPath = process.env.DATABASE_PATH || process.env.DB_PATH || './data/foliohaus.db';
+  const rawPath = process.env.DB_PATH || process.env.DATABASE_PATH || './data/foliohaus.db';
   const dbPath = rawPath === ':memory:' ? rawPath : path.resolve(process.cwd(), rawPath);
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });

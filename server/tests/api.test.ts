@@ -32,9 +32,12 @@ beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foliohaus-test-'));
   dbPath = path.join(dir, 'test.db');
   process.env.DB_PATH = dbPath;
+  process.env.DATABASE_PATH = dbPath;
   process.env.JWT_SECRET = 'test-secret';
-  delete process.env.ADMIN_EMAIL;
-  delete process.env.ADMIN_PASSWORD;
+  // Pin admin creds explicitly: app.ts loads dotenv.config, which must not
+  // be able to repopulate these from a developer's local server/.env.
+  process.env.ADMIN_EMAIL = 'admin@foliohaus.demo';
+  process.env.ADMIN_PASSWORD = 'Admin123!';
   const seedModule = await import('../src/db/seed.js');
   const appModule = await import('../src/app.js');
   const dbModule = await import('../src/db/index.js');
