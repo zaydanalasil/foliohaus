@@ -80,7 +80,8 @@ export function CheckoutPage() {
             <div><dt>Total paid (simulated)</dt><dd>{formatPrice(placed.totalCents)}</dd></div>
             <div><dt>Status</dt><dd className="capitalize">{placed.status}</dd></div>
           </dl>
-          <Link to="/account" className="btn btn-primary">Track your order</Link>
+          <Link to={`/orders/${placed.orderNumber}/receipt`} className="btn btn-primary">View printable receipt</Link>
+          <Link to="/account" className="btn btn-secondary">Track your order</Link>
         </div>
       </main>
     );

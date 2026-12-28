@@ -11,6 +11,7 @@ import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/Checkout';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { AccountPage } from './pages/Account';
+import { ReceiptPage } from './pages/ReceiptPage';
 import { AdminPage } from './pages/Admin';
 import { EmptyState } from './components/shared';
 
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/orders/:orderNumber/receipt" element={<ReceiptPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route
             path="*"
