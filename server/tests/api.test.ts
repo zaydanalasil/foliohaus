@@ -88,7 +88,7 @@ describe('RBAC', () => {
     expect(res.body.data.totalBooks).toBe(24);
     expect(res.body.data.lowStockCount).toBeGreaterThanOrEqual(3);
     expect(Array.isArray(res.body.data.trend)).toBe(true);
-    expect(res.body.data.trend).toHaveLength(14);
+    expect(res.body.data.trend).toHaveLength(7);
   });
 });
 

@@ -45,7 +45,9 @@ export const checkoutSchema = z.object({
   items: z.array(z.object({
     bookId: z.number().int().positive(),
     quantity: z.number().int().min(1).max(99),
-  })).min(1),
+    // strict: any client-supplied price/total fields are rejected outright;
+    // the server only ever prices items from SQLite.
+  }).strict()).min(1),
   shippingName: z.string().trim().min(1).max(120),
   shippingAddress: z.string().trim().min(1).max(300),
   shippingCity: z.string().trim().min(1).max(120),
