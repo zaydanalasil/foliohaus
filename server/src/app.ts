@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
 import helmet from 'helmet';
 import { getDb } from './db/index.js';
 import { errorHandler, notFound } from './middleware/errors.js';
@@ -12,10 +13,11 @@ export function createApp(): express.Express {
   getDb(); // initialise schema eagerly so misconfiguration fails fast
   const app = express();
   app.use(helmet());
+  app.use(cors());
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ data: { status: 'ok', service: 'foliohaus', time: new Date().toISOString() } });
+    res.json({ data: { status: 'ok', service: 'foliohaus-api', timestamp: new Date().toISOString() } });
   });
 
   app.use('/api/auth', authRouter);
