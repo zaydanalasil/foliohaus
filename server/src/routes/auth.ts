@@ -12,10 +12,12 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHead
   message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please wait a few minutes and try again.' } } });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false,
   message: { error: { code: 'RATE_LIMITED', message: 'Too many login attempts. Please wait a few minutes and try again.' } } });
+const registerLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many registration attempts. Please wait a few minutes and try again.' } } });
 
 router.use(authLimiter);
 
-router.post('/register', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/register', registerLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const body = registerSchema.parse(req.body);
     const db = getDb();
